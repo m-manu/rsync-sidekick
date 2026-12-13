@@ -10,9 +10,9 @@ import (
 
 func TestVersion_IsTheSharedRelease(t *testing.T) {
 	assert.Equal(t, 2, VersionMajor)
-	assert.Equal(t, 10, VersionMinor)
+	assert.Equal(t, 11, VersionMinor)
 	assert.Equal(t, 0, VersionPatch)
-	assert.Equal(t, "v2.10.0", Version())
+	assert.Equal(t, "v2.11.0", Version())
 }
 
 func TestCheckAgentVersion(t *testing.T) {
@@ -20,26 +20,28 @@ func TestCheckAgentVersion(t *testing.T) {
 		version string
 		want    error
 	}{
-		{"v2.10.0", nil},
-		{"2.10.0", nil},
-		{"v2.10", nil},
-		{"2.10", nil},
-		{"  v2.10.0  ", nil},
-		{"2.10.1", nil},
-		{"v2.10.1", nil},
+		{"v2.11.0", nil},
+		{"2.11.0", nil},
+		{"v2.11", nil},
+		{"2.11", nil},
+		{"  v2.11.0  ", nil},
+		{"2.11.1", nil},
+		{"v2.11.1", nil},
+		{"v2.10.0", errAgentTooOld},
+		{"2.10", errAgentTooOld},
 		{"v2.9.0", errAgentTooOld},
 		{"2.9", errAgentTooOld},
 		{"v2.1.0", errAgentTooOld},
 		{"v1.10.6", errAgentTooOld},
-		{"v2.11.0", errAgentTooNew},
-		{"2.11", errAgentTooNew},
+		{"v2.12.0", errAgentTooNew},
+		{"2.12", errAgentTooNew},
 		{"v3.0.0", errAgentTooNew},
 		{"3.0", errAgentTooNew},
 		{"garbage", errAgentTooOld},
 		{"", errAgentTooOld},
 		{"v2", errAgentTooOld},
-		{"v2.10.0-dirty", errAgentTooOld},
-		{"v2.10.0 extra", errAgentTooOld},
+		{"v2.11.0-dirty", errAgentTooOld},
+		{"v2.11.0 extra", errAgentTooOld},
 	}
 	for _, tt := range tests {
 		err := checkAgentVersion(tt.version)
@@ -61,16 +63,17 @@ func TestClassifyAgentHandshake(t *testing.T) {
 		class      handshakeClass
 		wantErr    error
 	}{
-		{"same version uses the agent", "v2.10.0", nil, "", nil, handshakeUseAgent, nil},
-		{"other patch uses the agent", "2.10.1", nil, "", nil, handshakeUseAgent, nil},
-		{"missing patch uses the agent", "v2.10", nil, "", nil, handshakeUseAgent, nil},
+		{"same version uses the agent", "v2.11.0", nil, "", nil, handshakeUseAgent, nil},
+		{"other patch uses the agent", "2.11.1", nil, "", nil, handshakeUseAgent, nil},
+		{"missing patch uses the agent", "v2.11", nil, "", nil, handshakeUseAgent, nil},
 		{"older agent stops", "v2.1.0", nil, "", nil, handshakeStop, errAgentTooOld},
-		{"newer agent stops", "v2.11.0", nil, "", nil, handshakeStop, errAgentTooNew},
+		{"previous minor stops", "v2.10.0", nil, "", nil, handshakeStop, errAgentTooOld},
+		{"newer agent stops", "v2.12.0", nil, "", nil, handshakeStop, errAgentTooNew},
 		{"unparsed version stops", "garbage", nil, "", nil, handshakeStop, errAgentTooOld},
 		{
 			name:       "agent without version_request is checked via --version",
 			versionErr: ErrVersionRequestUnsupported,
-			probed:     "v2.10.0",
+			probed:     "v2.11.0",
 			class:      handshakeUseAgent,
 		},
 		{
@@ -83,7 +86,7 @@ func TestClassifyAgentHandshake(t *testing.T) {
 		{
 			name:       "newer --version output stops",
 			versionErr: ErrVersionRequestUnsupported,
-			probed:     "v2.11",
+			probed:     "v2.12",
 			class:      handshakeStop,
 			wantErr:    errAgentTooNew,
 		},

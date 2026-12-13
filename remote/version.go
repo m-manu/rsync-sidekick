@@ -13,7 +13,7 @@ import (
 // different patch is still accepted.
 const (
 	VersionMajor = 2
-	VersionMinor = 10
+	VersionMinor = 11
 	VersionPatch = 0
 )
 
@@ -80,7 +80,7 @@ func checkAgentVersion(version string) error {
 	return nil
 }
 
-// parseRelease reads a version such as "v2.10.0", "2.10.0" or "2.10". The patch
+// parseRelease reads a version such as "v2.11.0", "2.11.0" or "2.11". The patch
 // is checked to be a number and otherwise ignored.
 func parseRelease(version string) (major, minor int, ok bool) {
 	version = strings.TrimSpace(version)
